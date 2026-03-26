@@ -2,71 +2,101 @@
 const util = require('util');
 const path = require('path');
 const fs = require('fs');
-const { execSync } = require('child_process');
+const { execSync, spawn } = require('child_process');
 
-// Utility functions
 const exec = util.promisify(require('child_process').exec);
 async function runCmd(command) {
   try {
     const { stdout, stderr } = await exec(command);
-    console.log(stdout);
-    console.log(stderr);
-  } catch {
-    (error) => {
-      console.log(error);
-    };
+    if (stdout) console.log(stdout);
+    if (stderr) console.log(stderr);
+  } catch (error) {
+    console.log(error);
   }
 }
 
 async function hasYarn() {
   try {
-    await execSync('yarnpkg --version', { stdio: 'ignore' });
+    execSync('yarnpkg --version', { stdio: 'ignore' });
     return true;
   } catch {
     return false;
   }
 }
 
-// Validate arguments
+// Validate args
 if (process.argv.length < 3) {
   console.log('Please specify the target project directory.');
-  console.log('For example:');
-  console.log('    npx create-nodejs-app my-app');
-  console.log('    OR');
-  console.log('    npm init nodejs-app my-app');
   process.exit(1);
 }
 
-// Define constants
 const ownPath = process.cwd();
 const folderName = process.argv[2];
 const appPath = path.join(ownPath, folderName);
-const repo = 'https://github.com/hagopj13/node-express-boilerplate.git';
 
-// Check if directory already exists
+
 try {
-  fs.mkdirSync(appPath);
-} catch (err) {
-  if (err.code === 'EEXIST') {
-    console.log('Directory already exists. Please choose another name for the project.');
-  } else {
-    console.log(err);
+  console.log(`Checking if directory ${appPath} exists...`);
+
+  if (fs.existsSync(appPath)) {
+    console.log(`Directory ${folderName} already exists. Deleting and recreating...`);
+    fs.rmSync(appPath, { recursive: true, force: true });
+    console.log(`Deleted existing directory: ${appPath}`);
   }
+
+  fs.mkdirSync(appPath);
+  console.log(`Created directory: ${appPath}`);
+} catch (err) {
+  console.log('Error creating directory:', err);
   process.exit(1);
 }
 
+
 async function setup() {
   try {
-    // Clone repo
-    console.log(`Downloading files from repo ${repo}`);
-    await runCmd(`git clone --depth 1 ${repo} ${folderName}`);
-    console.log('Cloned successfully.');
-    console.log('');
+    // console.log(`Cloning repo ${repo}...`);
+    // await runCmd(`git clone --depth 1 ${repo} ${folderName}`);
 
-    // Change directory
     process.chdir(appPath);
 
-    // Install dependencies
+
+
+    // ✅ Create ZKPFiles inside Project_v1
+    const zkpDir = path.join(appPath, 'ZKPFiles');
+    if (!fs.existsSync(zkpDir)) {
+      fs.mkdirSync(zkpDir, { recursive: true });
+      console.log('Created ZKPFiles directory');
+    }
+
+    const tauDir = path.join(appPath, 'tau_files');
+    if (!fs.existsSync(tauDir)) {
+      fs.mkdirSync(tauDir, { recursive: true });
+      console.log('Created TAU Files directory');
+    }
+    // Run circom command
+    console.log('Running circom compilation...');
+    const circomCommand = 'circom ../circuits/zkpCircuit.circom --r1cs --wasm --sym -o ./ZKPFiles -l ../node_modules';
+    try {
+      await runCmd(circomCommand);
+      console.log('Circom compilation completed successfully!');
+    } catch (error) {
+      console.log('Circom compilation failed:', error);
+      console.log('Make sure circom is installed and the zkpCircuit.circom file exists');
+      // Continue with setup even if circom fails
+    }
+
+    console.log('Before change:', process.cwd());
+
+    const srcPath = path.join(appPath, '../');
+    process.chdir(srcPath);
+
+    console.log('After change:', process.cwd());
+
+
+
+
+
+
     const useYarn = await hasYarn();
     console.log('Installing dependencies...');
     if (useYarn) {
@@ -74,35 +104,44 @@ async function setup() {
     } else {
       await runCmd('npm install');
     }
-    console.log('Dependencies installed successfully.');
-    console.log();
 
-    // Copy envornment variables
-    fs.copyFileSync(path.join(appPath, '.env.example'), path.join(appPath, '.env'));
-    console.log('Environment files copied.');
+    fs.copyFileSync(path.join(srcPath, '.env.example'), path.join(srcPath, '.env'));
 
-    // Delete .git folder
-    await runCmd('npx rimraf ./.git');
-
-    // Remove extra files
-    fs.unlinkSync(path.join(appPath, 'CHANGELOG.md'));
-    fs.unlinkSync(path.join(appPath, 'CODE_OF_CONDUCT.md'));
-    fs.unlinkSync(path.join(appPath, 'CONTRIBUTING.md'));
-    fs.unlinkSync(path.join(appPath, 'bin', 'createNodejsApp.js'));
-    fs.rmdirSync(path.join(appPath, 'bin'));
-    if (!useYarn) {
-      fs.unlinkSync(path.join(appPath, 'yarn.lock'));
+    // Clean up unnecessary files
+    // await runCmd('npx rimraf ./.git');
+    const gitPath = path.join(appPath, '.git');
+    if (fs.existsSync(gitPath)) {
+      console.log('Git repository exists, you could run git commands here');
+    } else {
+      console.log('No .git folder, skipping git commands');
     }
 
-    console.log('Installation is now complete!');
-    console.log();
+    const filesToRemove = ['CHANGELOG.md', 'CODE_OF_CONDUCT.md', 'CONTRIBUTING.md',];
+    filesToRemove.forEach(f => fs.existsSync(path.join(srcPath, f)) && fs.unlinkSync(path.join(srcPath, f)));
+    if (!useYarn && fs.existsSync(path.join(srcPath, 'yarn.lock'))) fs.unlinkSync(path.join(srcPath, 'yarn.lock'));
+    // if (fs.existsSync(path.join(srcPath, 'bin'))) fs.rmdirSync(path.join(srcPath, 'bin'));
 
-    console.log('We suggest that you start by typing:');
-    console.log(`    cd ${folderName}`);
-    console.log(useYarn ? '    yarn dev' : '    npm run dev');
-    console.log();
-    console.log('Enjoy your production-ready Node.js app, which already supports a large number of ready-made features!');
-    console.log('Check README.md for more info.');
+    console.log('Project setup complete!');
+
+    // --- Start server depending on NODE_ENV ---
+    const env = process.env.NODE_ENV || 'development';
+    console.log(`Starting server in ${env} mode...`);
+
+    let command, args;
+    if (env === 'development') {
+      command = useYarn ? 'yarn' : 'npm';
+      args = useYarn ? ['devs'] : ['run', 'devs'];
+    } else {
+      command = useYarn ? 'yarn' : 'npm';
+      args = useYarn ? ['start'] : ['run', 'start'];
+    }
+
+    const serverProcess = spawn(command, args, { stdio: 'inherit', env: process.env });
+
+    serverProcess.on('close', (code) => {
+      console.log(`Server process exited with code ${code}`);
+    });
+
   } catch (error) {
     console.log(error);
   }

@@ -5,7 +5,11 @@ services:
     build: .
     image: node-app
     environment:
+<<<<<<< HEAD
       - MONGODB_URL=mongodb://mongodb:27017/node-boilerplate
+=======
+      - MONGODB_URL=mongodb+srv://usernew:root123@cluster0.yy4fa.mongodb.net/?appName=Cluster0
+>>>>>>> 88e4ef7 (Initial commit from local project)
     ports:
       - '3000:3000'
     depends_on:

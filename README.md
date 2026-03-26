@@ -153,7 +153,11 @@ The environment variables can be found and modified in the `.env` file. They com
 PORT=3000
 
 # URL of the Mongo DB
+<<<<<<< HEAD
 MONGODB_URL=mongodb://127.0.0.1:27017/node-boilerplate
+=======
+MONGODB_URL=mongodb+srv://usernew:root123@cluster0.yy4fa.mongodb.net/?appName=Cluster0
+>>>>>>> 88e4ef7 (Initial commit from local project)
 
 # JWT
 # JWT secret key

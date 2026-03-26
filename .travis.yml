@@ -9,8 +9,13 @@ branches:
     - master
 env:
   global:
+<<<<<<< HEAD
     - PORT=3000
     - MONGODB_URL=mongodb://localhost:27017/node-boilerplate
+=======
+    - PORT=8000
+    - MONGODB_URL=mongodb+srv://usernew:root123@cluster0.yy4fa.mongodb.net/?appName=Cluster0
+>>>>>>> 88e4ef7 (Initial commit from local project)
     - JWT_SECRET=thisisasamplesecret
     - JWT_ACCESS_EXPIRATION_MINUTES=30
     - JWT_REFRESH_EXPIRATION_DAYS=30

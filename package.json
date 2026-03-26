@@ -3,13 +3,13 @@
   "version": "2.0.0",
   "description": "Modern Node.js Express API boilerplate",
   "main": "src/index.js",
-  "type": "module",
   "engines": {
     "node": ">=20.0.0"
   },
   "scripts": {
     "start": "pm2 start ecosystem.config.json --no-daemon",
-    "dev": "cross-env NODE_ENV=development nodemon src/index.js",
+    "dev": "cross-env NODE_ENV=development  nodemon bin/createNodejsApp.js ./Project_v1",
+    "devs": "cross-env NODE_ENV=development  nodemon src/index ",
     "test": "jest -i --colors --verbose --detectOpenHandles",
     "test:watch": "jest -i --watchAll",
     "coverage": "jest -i --coverage",

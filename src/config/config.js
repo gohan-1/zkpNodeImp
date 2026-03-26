@@ -7,7 +7,7 @@ dotenv.config({ path: path.join(__dirname, '../../.env') });
 const envVarsSchema = Joi.object()
   .keys({
     NODE_ENV: Joi.string().valid('production', 'development', 'test').required(),
-    PORT: Joi.number().default(3000),
+    PORT: Joi.number().default(8000),
     MONGODB_URL: Joi.string().required().description('Mongo DB url'),
     JWT_SECRET: Joi.string().required().description('JWT secret key'),
     JWT_ACCESS_EXPIRATION_MINUTES: Joi.number().default(30).description('minutes after which access tokens expire'),
@@ -38,9 +38,17 @@ module.exports = {
   mongoose: {
     url: envVars.MONGODB_URL + (envVars.NODE_ENV === 'test' ? '-test' : ''),
     options: {
+<<<<<<< HEAD
       useCreateIndex: true,
       useNewUrlParser: true,
       useUnifiedTopology: true,
+=======
+      autoIndex: envVars.NODE_ENV === 'development', // Optional: auto-create indexes in dev
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+      useNewUrlParser: true,        // ✅ KEEP THIS - Required for MongoDB driver
+      useUnifiedTopology: true
+>>>>>>> 88e4ef7 (Initial commit from local project)
     },
   },
   jwt: {
